@@ -1,0 +1,35 @@
+# Build artifacts
+bin/
+obj/
+publish/
+.vs/
+artifacts/
+TeleMedia.exe
+*.user
+*.suo
+
+# Local media and account data (never commit)
+Processed/
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.wmv
+*.webm
+*.flv
+*.m4v
+*.ts
+*.db
+*.db-*
+*.sqlite*
+*.bin
+*.session
+*.session-*
+tdata/
+tdlib/
+credentials*
+dbkey*
+.env
+.env.*
+*.bak
+*.log
