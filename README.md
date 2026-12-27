@@ -194,6 +194,6 @@ TeleMedia/
 
 ## 开源协议
 
-TeleMedia 基于 [MIT License](LICENSE) 开源。
+TeleMedia 基于 [MITNC-1.0 License](LICENSE) 开源。
 
 本项目为独立的第三方工具，与 Telegram 官方无隶属关系。第三方依赖遵循各自的许可证。
