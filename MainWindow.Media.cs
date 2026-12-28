@@ -88,7 +88,8 @@ public partial class MainWindow
                     var info=await VideoProcessor.Probe(task.Path,ct);
                     task.Info=$"{info.Codec.ToUpperInvariant()} · {info.Width}×{info.Height} · {TimeSpan.FromSeconds(info.Duration).ToString(@"hh\:mm\:ss")} · {info.FrameRate} fps";
                     var progress=new Progress<ProcessProgress>(p=>{if(!mediaBusy||ct.IsCancellationRequested||task.Result!=null)return;task.State=$"{p.Percent:F1}% · {p.Detail}";MediaProgress.Value=p.Percent;MediaStatus.Text=$"{done+failed+1}/{list.Count} · {task.Name} · {p.Detail}";MediaGrid.Items.Refresh();});
-                    var result=method=="split"?await VideoProcessor.Split(task.Path,output,target,progress,ct):await VideoProcessor.Compress(task.Path,output,target,method,progress,ct);
+                    string encoder=method,gpuProfile="speed";int sep=method.IndexOf(':');if(sep>0){encoder=method[..sep];gpuProfile=method[(sep+1)..];}
+                    var result=method=="split"?await VideoProcessor.Split(task.Path,output,target,progress,ct):await VideoProcessor.Compress(task.Path,output,target,encoder,progress,ct,gpuProfile);
                     task.Result=result;task.ResultText=$"{result.Files.Length} 个 · {result.Bytes/1e9:F3} GB · {100.0*(1-result.Bytes/(double)task.Size):F1}% 节省";
                     var okState=result.Method=="已符合目标，无需压缩"||result.Method=="已符合目标，无需分割"?result.Method:"完成 · 已检查文件大小";
                     task.State=okState;

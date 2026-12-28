@@ -77,7 +77,7 @@ internal static class VideoProcessor
         if(IsHdr(original)&&(original.ColorTransfer!=result.ColorTransfer||original.ColorPrimaries!=result.ColorPrimaries||!Is10(result)))throw new Exception("HDR 标记或位深未保留");
         if(!split&&Math.Abs(original.Duration-result.Duration)>Math.Max(2,original.Duration*.005))throw new Exception("输出时长异常");
     }
-    public static async Task<ProcessResult> Compress(string source,string output,long target,string encoder,IProgress<ProcessProgress>? progress,CancellationToken ct){
+    public static async Task<ProcessResult> Compress(string source,string output,long target,string encoder,IProgress<ProcessProgress>? progress,CancellationToken ct,string gpuProfile="speed"){
         var m=await Probe(source,ct);if(target<=0)throw new Exception("目标大小无效");
         if(m.Bytes<=target)return new(new[]{source},m.Bytes,"已符合目标，无需压缩");
         if(m.ComplexVideo||m.OtherCount>0)throw new Exception("存在多视频流、附加流或动态 HDR；为避免丢失内容，请使用无损分割");
@@ -87,27 +87,43 @@ internal static class VideoProcessor
         if(IsHdr(m))throw new Exception("检测到 HDR 视频：此版本不保证 HDR 静态/动态元数据完整，建议无损分割");
         if(Is10(m)&&(encoder=="h264_nvenc"||encoder=="libx264"))throw new Exception("10-bit 视频不建议转 H.264，请选择 H.265 或 AV1");
         if(m.Pixel.Contains("12")||m.Pixel.Contains("422")||m.Pixel.Contains("444")||m.Pixel.StartsWith("rgb"))throw new Exception("特殊位深或色度格式，请使用无损分割以保留原始视频");
-        long bitrate=(long)(target*.965*8/m.Duration-m.AudioRate);
+        double safety=gpu&&gpuProfile=="speed"?0.945:0.96;
+        long bitrate=(long)(target*safety*8/m.Duration-m.AudioRate);
         if(bitrate<64000)throw new Exception("目标体积过小，保留原音轨后没有足够视频码率；请增大目标或选择无损分割");
         string dir=Workspace(output),ext=m.Mp4Safe?".mp4":".mkv",file=Path.Combine(dir,SafeBase(source)+"-压缩"+ext);
+        bool useCudaDecode=gpu;
+        string nvPreset=gpuProfile switch{"quality"=>"p7","balanced"=>"p5",_=>"p4"};
+        string nvMultipass=gpuProfile switch{"quality"=>"fullres","balanced"=>"qres",_=>"disabled"};
         try{
             for(int attempt=1;attempt<=3;attempt++){
                 ct.ThrowIfCancellationRequested();ClearWork(dir);FreeSpace(dir,Math.Max(target*2,50_000_000));
                 int passes=cpu?2:1;
                 for(int pass=1;pass<=passes;pass++){
-                    var a=new List<string>{"-i",Path.GetFullPath(source),"-map","0:"+m.VideoIndex,"-c:v",encoder,"-b:v",bitrate.ToString(CultureInfo.InvariantCulture),"-fps_mode","passthrough"};
-                    if(encoder=="libx265")a.AddRange(new[]{"-preset","slow","-x265-params",$"pass={pass}:stats=encode.stats"});
-                    if(encoder=="libx264")a.AddRange(new[]{"-preset","slow","-pass",pass.ToString(),"-passlogfile","encode"});
-                    if(gpu)a.AddRange(new[]{"-preset","p7","-tune","hq","-rc","vbr","-multipass","fullres","-maxrate",(bitrate*2).ToString(),"-bufsize",(bitrate*4).ToString()});
-                    a.AddRange(new[]{"-pix_fmt",Is10(m)?(gpu?"p010le":"yuv420p10le"):"yuv420p"});
-                    AddColor(a,"-color_trc",m.ColorTransfer);AddColor(a,"-color_primaries",m.ColorPrimaries);AddColor(a,"-colorspace",m.ColorSpace);AddColor(a,"-color_range",m.ColorRange);
-                    if(cpu&&pass==1)a.AddRange(new[]{"-an","-sn","-dn","-f","null","NUL"});
-                    else{
-                        a.AddRange(new[]{"-map","0:a?","-map","0:s?","-c:a","copy","-c:s","copy","-map_metadata","0","-map_chapters","0"});
-                        if(ext==".mp4"){a.AddRange(new[]{"-movflags","+faststart"});if(encoder=="libx265"||encoder=="hevc_nvenc")a.AddRange(new[]{"-tag:v","hvc1"});}
-                        a.Add(file);
+                    List<string> BuildArgs(bool cudaDecode){
+                        var a=new List<string>();
+                        if(cudaDecode)a.AddRange(new[]{"-hwaccel","cuda","-hwaccel_output_format","cuda"});
+                        a.AddRange(new[]{"-i",Path.GetFullPath(source),"-map","0:"+m.VideoIndex,"-c:v",encoder,"-b:v",bitrate.ToString(CultureInfo.InvariantCulture),"-fps_mode","passthrough"});
+                        if(encoder=="libx265")a.AddRange(new[]{"-preset","slow","-x265-params",$"pass={pass}:stats=encode.stats"});
+                        if(encoder=="libx264")a.AddRange(new[]{"-preset","slow","-pass",pass.ToString(),"-passlogfile","encode"});
+                        if(gpu)a.AddRange(new[]{"-preset",nvPreset,"-tune","hq","-rc","vbr","-multipass",nvMultipass,"-maxrate",(bitrate*2).ToString(CultureInfo.InvariantCulture),"-bufsize",(bitrate*4).ToString(CultureInfo.InvariantCulture)});
+                        if(!cudaDecode)a.AddRange(new[]{"-pix_fmt",Is10(m)?(gpu?"p010le":"yuv420p10le"):"yuv420p"});
+                        AddColor(a,"-color_trc",m.ColorTransfer);AddColor(a,"-color_primaries",m.ColorPrimaries);AddColor(a,"-colorspace",m.ColorSpace);AddColor(a,"-color_range",m.ColorRange);
+                        if(cpu&&pass==1)a.AddRange(new[]{"-an","-sn","-dn","-f","null","NUL"});
+                        else{
+                            a.AddRange(new[]{"-map","0:a?","-map","0:s?","-c:a","copy","-c:s","copy","-map_metadata","0","-map_chapters","0"});
+                            if(ext==".mp4"){a.AddRange(new[]{"-movflags","+faststart"});if(encoder=="libx265"||encoder=="hevc_nvenc")a.AddRange(new[]{"-tag:v","hvc1"});}
+                            a.Add(file);
+                        }
+                        return a;
                     }
-                    await Run(dir,a,m.Duration,attempt,passes,pass,progress,ct);
+                    try{
+                        await Run(dir,BuildArgs(useCudaDecode),m.Duration,attempt,passes,pass,progress,ct);
+                    }catch(Exception) when(useCudaDecode&&!ct.IsCancellationRequested){
+                        useCudaDecode=false;
+                        ClearWork(dir);
+                        progress?.Report(new(0,"CUDA 硬解不兼容，自动回退到软解…"));
+                        await Run(dir,BuildArgs(false),m.Duration,attempt,passes,pass,progress,ct);
+                    }
                 }
                 long size=new FileInfo(file).Length;
                 if(size<=target&&size>0){
@@ -116,9 +132,9 @@ internal static class VideoProcessor
                     if(Is10(m)&&!Is10(result))throw new Exception("输出位深未保留");
                     foreach(var f in Directory.EnumerateFiles(dir).Where(x=>!x.Equals(file,StringComparison.OrdinalIgnoreCase)))File.Delete(f);
                     progress?.Report(new(100,"压缩完成 · 文件大小及媒体信息校验通过"));
-                    return new(new[]{file},size,encoder);
+                    return new(new[]{file},size,gpu?$"{encoder}:{gpuProfile}":encoder);
                 }
-                bitrate=(long)(bitrate*Math.Min(.9,target*.94/Math.Max(1,size)));
+                bitrate=(long)(bitrate*Math.Min(.9,target*.93/Math.Max(1,size)));
                 if(bitrate<64000)break;
             }
             throw new Exception("三次压缩仍超出目标大小；请改用无损分割或提高目标大小");
