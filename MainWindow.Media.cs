@@ -90,11 +90,15 @@ public partial class MainWindow
                     var progress=new Progress<ProcessProgress>(p=>{if(!mediaBusy||ct.IsCancellationRequested||task.Result!=null)return;task.State=$"{p.Percent:F1}% · {p.Detail}";MediaProgress.Value=p.Percent;MediaStatus.Text=$"{done+failed+1}/{list.Count} · {task.Name} · {p.Detail}";MediaGrid.Items.Refresh();});
                     var result=method=="split"?await VideoProcessor.Split(task.Path,output,target,progress,ct):await VideoProcessor.Compress(task.Path,output,target,method,progress,ct);
                     task.Result=result;task.ResultText=$"{result.Files.Length} 个 · {result.Bytes/1e9:F3} GB · {100.0*(1-result.Bytes/(double)task.Size):F1}% 节省";
-                    task.State=result.Method=="已符合目标，无需压缩"||result.Method=="已符合目标，无需分割"?result.Method:"完成 · 已检查文件大小";
-                    if(auto)await AddProcessedToQueue(task,replace);
+                    var okState=result.Method=="已符合目标，无需压缩"||result.Method=="已符合目标，无需分割"?result.Method:"完成 · 已检查文件大小";
+                    task.State=okState;
                     done++;
+                    if(auto){
+                        try{await AddProcessedToQueue(task,replace);}
+                        catch(Exception qex){LogError("AddProcessedToQueue",qex);task.State=$"{okState}（加入上传队列失败：{qex.Message}）";}
+                    }
                 }catch(OperationCanceledException){task.State="已取消（原视频保留）";break;}
-                catch(Exception ex){task.State="失败："+ex.Message;failed++;}
+                catch(Exception ex){LogError("MediaStart",ex);task.State="失败："+ex.Message;failed++;}
                 finally{MediaGrid.Items.Refresh();}
             }
         }finally{
@@ -105,6 +109,7 @@ public partial class MainWindow
     }
     async Task AddProcessedToQueue(MediaTask task,bool replace){
         var r=task.Result;if(r==null)return;
+        Queue.CommitEdit();Queue.CommitEdit();
         var original=jobs.FirstOrDefault(j=>j.Path.Equals(task.Path,StringComparison.OrdinalIgnoreCase));
         var added=new List<VideoJob>();
         for(int i=0;i<r.Files.Length;i++){
@@ -120,8 +125,10 @@ public partial class MainWindow
         if(mediaBusy||running||scanning){MediaStatus.Text="请先停止其他任务";return;}
         var list=MediaGrid.SelectedItems.Cast<MediaTask>().Where(x=>x.Result!=null).ToList();
         if(list.Count==0){MediaStatus.Text="请选择已经处理完成的视频";return;}
-        foreach(var task in list)await AddProcessedToQueue(task,MediaReplace.IsChecked==true);
-        MediaStatus.Text="已加入上传队列；原视频仍在本地。";
+        try{
+            foreach(var task in list)await AddProcessedToQueue(task,MediaReplace.IsChecked==true);
+            MediaStatus.Text="已加入上传队列；原视频仍在本地。";
+        }catch(Exception ex){LogError("MediaQueueResults",ex);MediaStatus.Text="加入上传队列失败："+ex.Message;}
     }
 }
 internal sealed class MediaTask
