@@ -1,36 +1,36 @@
-/* Hinge M3 Design Tokens — mapped directly from Hinge/windows/Hinge.App/Themes/HingeM3.xaml */
+/* Hinge M3 Design Tokens — mapped verbatim from Hinge/windows/Hinge.App/ThemeBrushes.cs */
 :root,
 :root[data-theme="light"] {
-  --md-primary: #6750A4;
+  --md-primary: #39608F;
   --md-on-primary: #FFFFFF;
-  --md-primary-container: #EADDFF;
-  --md-on-primary-container: #21005D;
-  --md-secondary: #625B71;
+  --md-primary-container: #D3E4FF;
+  --md-on-primary-container: #1E4876;
+  --md-secondary: #545F70;
   --md-on-secondary: #FFFFFF;
-  --md-secondary-container: #E8DEF8;
-  --md-on-secondary-container: #4A4458;
-  --md-tertiary: #7E5260;
+  --md-secondary-container: #D8E3F8;
+  --md-on-secondary-container: #3C4758;
+  --md-tertiary: #6C5677;
   --md-on-tertiary: #FFFFFF;
-  --md-tertiary-container: #FFD9E3;
-  --md-on-tertiary-container: #633B48;
+  --md-tertiary-container: #F5D9FF;
+  --md-on-tertiary-container: #543F5E;
 
-  --md-surface: #FEF7FF;
+  --md-surface: #F8F9FF;
   --md-surface-lowest: #FFFFFF;
-  --md-surface-low: #F7F2FA;
-  --md-surface-container: #F3EDF7;
-  --md-surface-high: #ECE6F0;
-  --md-surface-highest: #E6E0E9;
-  --md-on-surface: #1D1B20;
-  --md-on-surface-variant: #49454F;
-  --md-outline: #79747E;
-  --md-outline-variant: #CAC4D0;
-  --md-card-outline: rgba(202, 196, 208, 0.45);
-  --md-divider: rgba(202, 196, 208, 0.4);
+  --md-surface-low: #F2F3FA;
+  --md-surface-container: #ECEDF4;
+  --md-surface-high: #E7E8EE;
+  --md-surface-highest: #E1E2E8;
+  --md-on-surface: #191C20;
+  --md-on-surface-variant: #43474E;
+  --md-outline: #73777F;
+  --md-outline-variant: #C3C6CF;
+  --md-card-outline: rgba(195, 198, 207, 0.5);
+  --md-divider: rgba(195, 198, 207, 0.45);
 
-  --md-error: #B3261E;
+  --md-error: #BA1A1A;
   --md-on-error: #FFFFFF;
-  --md-error-container: #F9DEDC;
-  --md-on-error-container: #410E0B;
+  --md-error-container: #FFDAD6;
+  --md-on-error-container: #93000A;
 
   --md-success: #1E6B47;
   --md-success-container: #D3F0E0;
@@ -38,9 +38,9 @@
   --md-warn-container: #FFF0D4;
   --md-on-warn-container: #5C3C00;
 
-  --md-hover: rgba(29, 27, 32, 0.08);
-  --md-pressed: rgba(29, 27, 32, 0.12);
-  --md-disabled: rgba(29, 27, 32, 0.38);
+  --md-hover: rgba(25, 28, 32, 0.08);
+  --md-pressed: rgba(25, 28, 32, 0.12);
+  --md-disabled: rgba(25, 28, 32, 0.38);
 
   --radius-xs: 6px;
   --radius-sm: 10px;
@@ -54,31 +54,31 @@
 }
 
 :root[data-theme="dark"] {
-  --md-primary: #CFBDFE;
-  --md-on-primary: #36275D;
-  --md-primary-container: #4D3D75;
-  --md-on-primary-container: #E9DDFF;
-  --md-secondary: #CBC2DB;
-  --md-on-secondary: #332D41;
-  --md-secondary-container: #4A4458;
-  --md-on-secondary-container: #E8DEF8;
-  --md-tertiary: #EFB8C8;
-  --md-on-tertiary: #4A2532;
-  --md-tertiary-container: #633B48;
-  --md-on-tertiary-container: #FFD9E3;
+  --md-primary: #A3C9FE;
+  --md-on-primary: #00315B;
+  --md-primary-container: #1E4876;
+  --md-on-primary-container: #D3E4FF;
+  --md-secondary: #BCC7DB;
+  --md-on-secondary: #263141;
+  --md-secondary-container: #3C4758;
+  --md-on-secondary-container: #D8E3F8;
+  --md-tertiary: #D8BDE3;
+  --md-on-tertiary: #3C2947;
+  --md-tertiary-container: #543F5E;
+  --md-on-tertiary-container: #F5D9FF;
 
   --md-surface: #111215;
-  --md-surface-lowest: #0F0D13;
-  --md-surface-low: #1D1B20;
-  --md-surface-container: #16171B;
-  --md-surface-high: #2B292F;
-  --md-surface-highest: #36343A;
-  --md-on-surface: #E6E0E9;
-  --md-on-surface-variant: #CAC4CF;
-  --md-outline: #948F99;
-  --md-outline-variant: #49454E;
-  --md-card-outline: rgba(73, 69, 78, 0.55);
-  --md-divider: rgba(73, 69, 78, 0.45);
+  --md-surface-lowest: #0C0E13;
+  --md-surface-low: #191C20;
+  --md-surface-container: #202125;
+  --md-surface-high: #272A2F;
+  --md-surface-highest: #32353A;
+  --md-on-surface: #E1E2E8;
+  --md-on-surface-variant: #C3C6CF;
+  --md-outline: #8D9199;
+  --md-outline-variant: #43474E;
+  --md-card-outline: rgba(67, 71, 78, 0.55);
+  --md-divider: rgba(67, 71, 78, 0.45);
 
   --md-error: #FFB4AB;
   --md-on-error: #690005;
@@ -91,11 +91,82 @@
   --md-warn-container: #463512;
   --md-on-warn-container: #FFE1A6;
 
-  --md-hover: rgba(230, 224, 233, 0.08);
-  --md-pressed: rgba(230, 224, 233, 0.12);
-  --md-disabled: rgba(230, 224, 233, 0.38);
+  --md-hover: rgba(225, 226, 232, 0.08);
+  --md-pressed: rgba(225, 226, 232, 0.12);
+  --md-disabled: rgba(225, 226, 232, 0.38);
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Swatch Picker */
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--md-outline-variant);
+  background: var(--md-surface-high);
+  color: var(--md-on-surface);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.swatch-btn:hover {
+  border-color: var(--md-outline);
+}
+
+.swatch-btn.active {
+  border-color: var(--md-primary);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-weight: 600;
+}
+
+.swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  flex-shrink: 0;
+}
+
+.color-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--md-outline-variant);
+  background: var(--md-surface-high);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+
+.color-input-wrap.active {
+  border-color: var(--md-primary);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-weight: 600;
+}
+
+.color-input-wrap input[type="color"] {
+  width: 22px;
+  height: 22px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 *, *::before, *::after {

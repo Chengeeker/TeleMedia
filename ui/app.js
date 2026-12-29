@@ -41,6 +41,141 @@
     return '';
   }
 
+  // Hinge M3 Palettes (verbatim from Hinge/windows/Hinge.App/ThemeBrushes.cs)
+  const PALETTES = {
+    blue: {
+      light: { primary: '#39608F', onPrimary: '#FFFFFF', primaryContainer: '#D3E4FF', onPrimaryContainer: '#1E4876', secondary: '#545F70', onSecondary: '#FFFFFF', secondaryContainer: '#D8E3F8', onSecondaryContainer: '#3C4758', surface: '#F8F9FF', surfaceLowest: '#FFFFFF', surfaceLow: '#F2F3FA', surfaceContainer: '#ECEDF4', surfaceHigh: '#E7E8EE', surfaceHighest: '#E1E2E8', onSurface: '#191C20', onSurfaceVariant: '#43474E', outline: '#73777F', outlineVariant: '#C3C6CF' },
+      dark:  { primary: '#A3C9FE', onPrimary: '#00315B', primaryContainer: '#1E4876', onPrimaryContainer: '#D3E4FF', secondary: '#BCC7DB', onSecondary: '#263141', secondaryContainer: '#3C4758', onSecondaryContainer: '#D8E3F8', surface: '#111215', surfaceLowest: '#0C0E13', surfaceLow: '#191C20', surfaceContainer: '#202125', surfaceHigh: '#272A2F', surfaceHighest: '#32353A', onSurface: '#E1E2E8', onSurfaceVariant: '#C3C6CF', outline: '#8D9199', outlineVariant: '#43474E' },
+    },
+    teal: {
+      light: { primary: '#006A60', onPrimary: '#FFFFFF', primaryContainer: '#9EF2E4', onPrimaryContainer: '#005048', secondary: '#4A635F', onSecondary: '#FFFFFF', secondaryContainer: '#CCE8E2', onSecondaryContainer: '#334B47', surface: '#F4FBF8', surfaceLowest: '#FFFFFF', surfaceLow: '#EFF5F2', surfaceContainer: '#E9EFED', surfaceHigh: '#E3EAE7', surfaceHighest: '#DDE4E1', onSurface: '#161D1B', onSurfaceVariant: '#3F4947', outline: '#6F7977', outlineVariant: '#BEC9C6' },
+      dark:  { primary: '#82D5C8', onPrimary: '#003731', primaryContainer: '#005048', onPrimaryContainer: '#9EF2E4', secondary: '#B1CCC6', onSecondary: '#1C3531', secondaryContainer: '#334B47', onSecondaryContainer: '#CCE8E2', surface: '#111215', surfaceLowest: '#090F0E', surfaceLow: '#161D1B', surfaceContainer: '#202125', surfaceHigh: '#252B2A', surfaceHighest: '#303635', onSurface: '#DDE4E1', onSurfaceVariant: '#BEC9C6', outline: '#899390', outlineVariant: '#3F4947' },
+    },
+    sage: {
+      light: { primary: '#3E6837', onPrimary: '#FFFFFF', primaryContainer: '#BEF0B2', onPrimaryContainer: '#265022', secondary: '#53634E', onSecondary: '#FFFFFF', secondaryContainer: '#D6E8CD', onSecondaryContainer: '#3C4B37', surface: '#F7FBF1', surfaceLowest: '#FFFFFF', surfaceLow: '#F2F5EB', surfaceContainer: '#ECEFE5', surfaceHigh: '#E6E9E0', surfaceHighest: '#E0E4DA', onSurface: '#191D17', onSurfaceVariant: '#42493F', outline: '#73796E', outlineVariant: '#C2C8BC' },
+      dark:  { primary: '#A3D397', onPrimary: '#0E380D', primaryContainer: '#265022', onPrimaryContainer: '#BEF0B2', secondary: '#BACCB2', onSecondary: '#263422', secondaryContainer: '#3C4B37', onSecondaryContainer: '#D6E8CD', surface: '#111215', surfaceLowest: '#0B0F0A', surfaceLow: '#191D17', surfaceContainer: '#202125', surfaceHigh: '#272B25', surfaceHighest: '#323630', onSurface: '#E0E4DA', onSurfaceVariant: '#C2C8BC', outline: '#8C9388', outlineVariant: '#42493F' },
+    },
+    orange: {
+      light: { primary: '#855318', onPrimary: '#FFFFFF', primaryContainer: '#FFDCBE', onPrimaryContainer: '#693C00', secondary: '#725A42', onSecondary: '#FFFFFF', secondaryContainer: '#FEDCBE', onSecondaryContainer: '#59422C', surface: '#FFF8F5', surfaceLowest: '#FFFFFF', surfaceLow: '#FFF1E7', surfaceContainer: '#FAEBE0', surfaceHigh: '#F4E5DB', surfaceHighest: '#EFE0D5', onSurface: '#211A14', onSurfaceVariant: '#51453A', outline: '#837468', outlineVariant: '#D5C3B5' },
+      dark:  { primary: '#FDB975', onPrimary: '#4A2800', primaryContainer: '#693C00', onPrimaryContainer: '#FFDCBE', secondary: '#E1C1A4', onSecondary: '#402C18', secondaryContainer: '#59422C', onSecondaryContainer: '#FEDCBE', surface: '#111215', surfaceLowest: '#130D07', surfaceLow: '#211A14', surfaceContainer: '#202125', surfaceHigh: '#302822', surfaceHighest: '#3C332C', onSurface: '#EFE0D5', onSurfaceVariant: '#D5C3B5', outline: '#9D8E81', outlineVariant: '#51453A' },
+    },
+    neutral: {
+      light: { primary: '#516164', onPrimary: '#FFFFFF', primaryContainer: '#D4E6E9', onPrimaryContainer: '#39494C', secondary: '#576062', onSecondary: '#FFFFFF', secondaryContainer: '#DBE4E6', onSecondaryContainer: '#3F484A', surface: '#FAF9F9', surfaceLowest: '#FFFFFF', surfaceLow: '#F4F3F3', surfaceContainer: '#EFEDED', surfaceHigh: '#E9E8E8', surfaceHighest: '#E3E2E2', onSurface: '#1B1C1C', onSurfaceVariant: '#464747', outline: '#777777', outlineVariant: '#C7C6C6' },
+      dark:  { primary: '#B8CACD', onPrimary: '#233336', primaryContainer: '#39494C', onPrimaryContainer: '#D4E6E9', secondary: '#BFC8CA', onSecondary: '#293234', secondaryContainer: '#3F484A', onSecondaryContainer: '#DBE4E6', surface: '#111215', surfaceLowest: '#0D0E0F', surfaceLow: '#1B1C1C', surfaceContainer: '#202125', surfaceHigh: '#292A2A', surfaceHighest: '#343535', onSurface: '#E3E2E2', onSurfaceVariant: '#C7C6C6', outline: '#919191', outlineVariant: '#464747' },
+    },
+    purple: {
+      light: { primary: '#6750A4', onPrimary: '#FFFFFF', primaryContainer: '#EADDFF', onPrimaryContainer: '#21005D', secondary: '#625B71', onSecondary: '#FFFFFF', secondaryContainer: '#E8DEF8', onSecondaryContainer: '#4A4458', surface: '#FEF7FF', surfaceLowest: '#FFFFFF', surfaceLow: '#F7F2FA', surfaceContainer: '#F3EDF7', surfaceHigh: '#ECE6F0', surfaceHighest: '#E6E0E9', onSurface: '#1D1B20', onSurfaceVariant: '#49454F', outline: '#79747E', outlineVariant: '#CAC4D0' },
+      dark:  { primary: '#CFBDFE', onPrimary: '#36275D', primaryContainer: '#4D3D75', onPrimaryContainer: '#E9DDFF', secondary: '#CBC2DB', onSecondary: '#332D41', secondaryContainer: '#4A4458', onSecondaryContainer: '#E8DEF8', surface: '#111215', surfaceLowest: '#0F0D13', surfaceLow: '#1D1B20', surfaceContainer: '#202125', surfaceHigh: '#2B292F', surfaceHighest: '#36343A', onSurface: '#E6E0E9', onSurfaceVariant: '#CAC4CF', outline: '#948F99', outlineVariant: '#49454E' },
+    },
+  };
+
+  function hexToHsl(hex) {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+    if (!m) return { h: 213, s: 43, l: 39 };
+    const r = parseInt(m[1], 16) / 255, g = parseInt(m[2], 16) / 255, b = parseInt(m[3], 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    let h = 0;
+    const l = (max + min) / 2;
+    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    if (d !== 0) {
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (max === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+    }
+    return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+  }
+
+  function hslCss(h, s, l) {
+    return `hsl(${h} ${Math.max(0, Math.min(100, s))}% ${Math.max(0, Math.min(100, l))}%)`;
+  }
+
+  function deriveCustomPalette(hex, mode) {
+    const { h, s } = hexToHsl(hex);
+    const sat = Math.min(72, Math.max(18, s));
+    const sec = Math.max(10, Math.round(sat * 0.35));
+    const neu = Math.min(14, Math.round(sat * 0.14));
+    if (mode === 'dark') {
+      return {
+        primary: hslCss(h, Math.min(82, sat + 10), 78),
+        onPrimary: hslCss(h, sat, 18),
+        primaryContainer: hslCss(h, sat, 28),
+        onPrimaryContainer: hslCss(h, Math.min(82, sat + 10), 90),
+        secondary: hslCss(h, sec, 76),
+        onSecondary: hslCss(h, sec, 18),
+        secondaryContainer: hslCss(h, sec, 27),
+        onSecondaryContainer: hslCss(h, sec, 88),
+        surface: '#111215',
+        surfaceLowest: hslCss(h, neu, 5),
+        surfaceLow: hslCss(h, neu, 11),
+        surfaceContainer: '#202125',
+        surfaceHigh: hslCss(h, neu, 17),
+        surfaceHighest: hslCss(h, neu, 22),
+        onSurface: hslCss(h, neu, 90),
+        onSurfaceVariant: hslCss(h, neu, 78),
+        outline: hslCss(h, neu, 58),
+        outlineVariant: hslCss(h, neu, 28),
+      };
+    }
+    return {
+      primary: hslCss(h, sat, 36),
+      onPrimary: '#FFFFFF',
+      primaryContainer: hslCss(h, Math.min(85, sat + 14), 89),
+      onPrimaryContainer: hslCss(h, sat, 19),
+      secondary: hslCss(h, sec, 39),
+      onSecondary: '#FFFFFF',
+      secondaryContainer: hslCss(h, sec, 90),
+      onSecondaryContainer: hslCss(h, sec, 22),
+      surface: hslCss(h, neu, 98),
+      surfaceLowest: '#FFFFFF',
+      surfaceLow: hslCss(h, neu, 95),
+      surfaceContainer: hslCss(h, neu, 93),
+      surfaceHigh: hslCss(h, neu, 91),
+      surfaceHighest: hslCss(h, neu, 89),
+      onSurface: hslCss(h, neu, 11),
+      onSurfaceVariant: hslCss(h, neu, 28),
+      outline: hslCss(h, neu, 47),
+      outlineVariant: hslCss(h, neu, 78),
+    };
+  }
+
+  function applyPalette(name, customHex) {
+    const palName = name || localStorage.getItem('telemedia-palette') || 'blue';
+    const hex = customHex || localStorage.getItem('telemedia-custom-hex') || '#39608F';
+    localStorage.setItem('telemedia-palette', palName);
+    localStorage.setItem('telemedia-custom-hex', hex);
+    const mode = document.documentElement.getAttribute('data-theme') || 'light';
+    const tokens = palName === 'custom'
+      ? deriveCustomPalette(hex, mode)
+      : (PALETTES[palName] || PALETTES.blue)[mode];
+    const root = document.documentElement.style;
+    root.setProperty('--md-primary', tokens.primary);
+    root.setProperty('--md-on-primary', tokens.onPrimary);
+    root.setProperty('--md-primary-container', tokens.primaryContainer);
+    root.setProperty('--md-on-primary-container', tokens.onPrimaryContainer);
+    root.setProperty('--md-secondary', tokens.secondary);
+    root.setProperty('--md-on-secondary', tokens.onSecondary);
+    root.setProperty('--md-secondary-container', tokens.secondaryContainer);
+    root.setProperty('--md-on-secondary-container', tokens.onSecondaryContainer);
+    root.setProperty('--md-surface', tokens.surface);
+    root.setProperty('--md-surface-lowest', tokens.surfaceLowest);
+    root.setProperty('--md-surface-low', tokens.surfaceLow);
+    root.setProperty('--md-surface-container', tokens.surfaceContainer);
+    root.setProperty('--md-surface-high', tokens.surfaceHigh);
+    root.setProperty('--md-surface-highest', tokens.surfaceHighest);
+    root.setProperty('--md-on-surface', tokens.onSurface);
+    root.setProperty('--md-on-surface-variant', tokens.onSurfaceVariant);
+    root.setProperty('--md-outline', tokens.outline);
+    root.setProperty('--md-outline-variant', tokens.outlineVariant);
+
+    document.querySelectorAll('#palette-switch .swatch-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.palette === palName);
+    });
+    const wrap = $('custom-palette-wrap');
+    if (wrap) wrap.classList.toggle('active', palName === 'custom');
+    const picker = $('custom-palette-color');
+    if (picker && picker.value.toLowerCase() !== hex.toLowerCase()) picker.value = hex;
+  }
+
   // Theme handling (Hinge M3 Light / Dark / System)
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
   function applyTheme(pref) {
@@ -50,6 +185,7 @@
     document.querySelectorAll('#theme-switch button').forEach((b) => {
       b.classList.toggle('active', b.dataset.themeOpt === pref);
     });
+    applyPalette();
   }
   systemDark.addEventListener('change', () => {
     if ((localStorage.getItem('telemedia-theme') || 'system') === 'system') applyTheme('system');
@@ -427,11 +563,17 @@
   }
 
   async function wireEvents() {
-    // Theme
+    // Theme & Hinge M3 Palette
     const savedTheme = localStorage.getItem('telemedia-theme') || 'system';
     applyTheme(savedTheme);
     document.querySelectorAll('#theme-switch button').forEach((b) => {
       b.addEventListener('click', () => applyTheme(b.dataset.themeOpt));
+    });
+    document.querySelectorAll('#palette-switch .swatch-btn').forEach((b) => {
+      b.addEventListener('click', () => applyPalette(b.dataset.palette));
+    });
+    $('custom-palette-color').addEventListener('input', (e) => {
+      applyPalette('custom', e.target.value);
     });
 
     // Nav

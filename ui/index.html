@@ -212,12 +212,27 @@
             <div class="toolbar-row" style="justify-content: space-between;">
               <div>
                 <div style="font-weight:600; margin-bottom:2px;">外观主题（Hinge M3）</div>
-                <div class="muted">直接复用 Hinge 的 Material Design 3 浅色 / 深色色彩 Token</div>
+                <div class="muted">直接复用 Hinge 的 Material Design 3 浅色 / 深色与配色方案</div>
               </div>
               <div class="segmented" id="theme-switch" role="group" aria-label="外观主题">
                 <button type="button" data-theme-opt="light">浅色</button>
                 <button type="button" data-theme-opt="dark">深色</button>
                 <button type="button" data-theme-opt="system">跟随系统</button>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="muted" style="margin-bottom:8px;">配色方案（默认蓝，与 Hinge 一致，也支持自定义主色）</div>
+              <div class="swatch-row" id="palette-switch" role="group" aria-label="配色方案">
+                <button type="button" class="swatch-btn" data-palette="blue"><span class="swatch-dot" style="background:#39608F"></span>蓝</button>
+                <button type="button" class="swatch-btn" data-palette="teal"><span class="swatch-dot" style="background:#006A60"></span>青</button>
+                <button type="button" class="swatch-btn" data-palette="sage"><span class="swatch-dot" style="background:#3E6837"></span>鼠尾草绿</button>
+                <button type="button" class="swatch-btn" data-palette="orange"><span class="swatch-dot" style="background:#855318"></span>暖橙</button>
+                <button type="button" class="swatch-btn" data-palette="neutral"><span class="swatch-dot" style="background:#516164"></span>中性灰</button>
+                <button type="button" class="swatch-btn" data-palette="purple"><span class="swatch-dot" style="background:#6750A4"></span>紫</button>
+                <label class="color-input-wrap" id="custom-palette-wrap" title="选择任意自定义主色">
+                  <input type="color" id="custom-palette-color" value="#39608F" />
+                  <span>自定义色</span>
+                </label>
               </div>
             </div>
           </div>
