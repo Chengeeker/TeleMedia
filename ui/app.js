@@ -1,5 +1,5 @@
 (() => {
-  const { core, event, dialog, opener } = window.__TAURI__ || {};
+  const { core, event, dialog, opener, window: tauriWindow } = window.__TAURI__ || {};
   const invoke = (cmd, args) => core.invoke(cmd, args);
 
   const TELEGRAM_LIMIT = 2_000_000_000;
@@ -162,6 +162,8 @@
     root.setProperty('--md-surface-container', tokens.surfaceContainer);
     root.setProperty('--md-surface-high', tokens.surfaceHigh);
     root.setProperty('--md-surface-highest', tokens.surfaceHighest);
+    root.setProperty('--md-card-bg', mode === 'dark' ? '#1B1C20' : tokens.surfaceLow);
+    root.setProperty('--md-nav-bg', mode === 'dark' ? '#16171B' : tokens.surfaceContainer);
     root.setProperty('--md-on-surface', tokens.onSurface);
     root.setProperty('--md-on-surface-variant', tokens.onSurfaceVariant);
     root.setProperty('--md-outline', tokens.outline);
@@ -191,21 +193,12 @@
     if ((localStorage.getItem('telemedia-theme') || 'system') === 'system') applyTheme('system');
   });
 
-  // Navigation Rail
-  const TITLES = {
-    media: ['视频压缩 / 无损分割', '全程本地处理 · CUDA 硬解直通 + P4 单遍速度优先 · 保留原视频'],
-    upload: ['批量上传', '本地客户端模式（AyuGram / Telegram Desktop / 64Gram）· SHA-256 本地去重'],
-    history: ['历史标题整理', '独立 TDLib API 模式说明'],
-    settings: ['设置与诊断', 'Hinge M3 主题切换、数据目录与错误日志'],
-  };
+  // Navigation Pane
   let activeTab = 'media';
   function switchTab(tab) {
     activeTab = tab;
     document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${tab}`));
-    const [t, s] = TITLES[tab] || TITLES.media;
-    $('page-title').textContent = t;
-    $('page-subtitle').textContent = s;
     if (tab === 'settings') refreshLog();
   }
 
@@ -563,6 +556,20 @@
   }
 
   async function wireEvents() {
+    // Integrated Hinge titlebar window controls & collapsible sidebar
+    const shell = $('hinge-shell');
+    if (localStorage.getItem('telemedia-nav-collapsed') === '1') {
+      shell.classList.add('collapsed');
+    }
+    $('btn-toggle-nav').addEventListener('click', () => {
+      const collapsed = shell.classList.toggle('collapsed');
+      localStorage.setItem('telemedia-nav-collapsed', collapsed ? '1' : '0');
+    });
+    const appWin = tauriWindow?.getCurrentWindow?.();
+    $('btn-win-min').addEventListener('click', () => appWin?.minimize());
+    $('btn-win-max').addEventListener('click', () => appWin?.toggleMaximize());
+    $('btn-win-close').addEventListener('click', () => appWin?.close());
+
     // Theme & Hinge M3 Palette
     const savedTheme = localStorage.getItem('telemedia-theme') || 'system';
     applyTheme(savedTheme);
