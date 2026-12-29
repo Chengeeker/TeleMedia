@@ -555,6 +555,28 @@
     }
   }
 
+  function applyRadius(val) {
+    const allowed = ['8px', '12px', '16px'];
+    const radius = allowed.includes(val) ? val : '12px';
+    localStorage.setItem('telemedia-radius', radius);
+    document.documentElement.style.setProperty('--hinge-radius', radius);
+    document.querySelectorAll('#radius-switch button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.radiusOpt === radius);
+    });
+  }
+
+  async function openFolderReliable(path) {
+    if (!path) {
+      toast('目录路径为空');
+      return;
+    }
+    try {
+      await invoke('open_folder', { path, createIfMissing: true });
+    } catch (e) {
+      toast(`无法打开目录：${e}`);
+    }
+  }
+
   async function wireEvents() {
     // Integrated Hinge titlebar window controls & collapsible sidebar
     const shell = $('hinge-shell');
@@ -568,7 +590,22 @@
     const appWin = tauriWindow?.getCurrentWindow?.();
     $('btn-win-min').addEventListener('click', () => appWin?.minimize());
     $('btn-win-max').addEventListener('click', () => appWin?.toggleMaximize());
-    $('btn-win-close').addEventListener('click', () => appWin?.close());
+    const dragStrip = document.querySelector('.drag-strip');
+    if (dragStrip) {
+      dragStrip.addEventListener('dblclick', () => appWin?.toggleMaximize());
+    }
+    $('btn-win-close').addEventListener('click', () => {
+      if (mediaBusy || uploadBusy) {
+        if (!confirm('当前仍有任务正在运行，确定要强制关闭吗？')) return;
+      }
+      appWin?.close();
+    });
+
+    // Corner radius preference (synced with Hinge 12px)
+    applyRadius(localStorage.getItem('telemedia-radius') || '12px');
+    document.querySelectorAll('#radius-switch button').forEach((b) => {
+      b.addEventListener('click', () => applyRadius(b.dataset.radiusOpt));
+    });
 
     // Theme & Hinge M3 Palette
     const savedTheme = localStorage.getItem('telemedia-theme') || 'system';
@@ -612,8 +649,21 @@
     });
     $('btn-media-choose-out').addEventListener('click', async () => {
       const [dir] = await pickFolder();
-      if (dir) $('media-output').value = dir;
+      if (dir) {
+        $('media-output').value = dir;
+        invoke('save_output_dir', { dir }).catch((e) => toast(`保存输出目录失败：${e}`));
+      }
     });
+    $('media-output').addEventListener('change', () => {
+      const dir = $('media-output').value.trim();
+      if (dir) invoke('save_output_dir', { dir }).catch((e) => toast(`保存输出目录失败：${e}`));
+    });
+    $('btn-media-open-output-top').addEventListener('click', () => openFolderReliable($('media-output').value.trim()));
+    $('btn-nav-open-output').addEventListener('click', () => openFolderReliable($('media-output').value.trim()));
+    $('media-target').addEventListener('change', () => localStorage.setItem('telemedia-target-gb', $('media-target').value));
+    $('media-method').addEventListener('change', () => localStorage.setItem('telemedia-method', $('media-method').value));
+    $('media-auto-queue').addEventListener('change', () => localStorage.setItem('telemedia-auto-queue', $('media-auto-queue').checked ? '1' : '0'));
+    $('media-replace').addEventListener('change', () => localStorage.setItem('telemedia-replace', $('media-replace').checked ? '1' : '0'));
     $('btn-media-start').addEventListener('click', startMedia);
     $('btn-media-cancel').addEventListener('click', () => {
       invoke('cancel_media');
@@ -641,9 +691,9 @@
       const t = mediaTasks.find((x) => selectedMedia.has(x.id));
       if (t?.result?.files?.[0]) {
         const p = t.result.files[0];
-        openLocal(p.slice(0, Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/'))));
+        openFolderReliable(p.slice(0, Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/'))));
       } else {
-        openLocal($('media-output').value);
+        openFolderReliable($('media-output').value.trim());
       }
     });
 
@@ -706,7 +756,7 @@
     });
 
     // Settings
-    $('btn-open-data-dir').addEventListener('click', () => openLocal(dataDir));
+    $('btn-open-data-dir').addEventListener('click', () => openFolderReliable(dataDir));
     $('btn-refresh-log').addEventListener('click', refreshLog);
     $('btn-clear-log').addEventListener('click', async () => {
       await invoke('clear_error_log');
@@ -761,6 +811,18 @@
       });
     }
 
+    // Restore saved media preferences
+    const savedTarget = localStorage.getItem('telemedia-target-gb');
+    if (savedTarget) $('media-target').value = savedTarget;
+    const savedMethod = localStorage.getItem('telemedia-method');
+    if (savedMethod && [...$('media-method').options].some((o) => o.value === savedMethod)) {
+      $('media-method').value = savedMethod;
+    }
+    const savedAutoQueue = localStorage.getItem('telemedia-auto-queue');
+    if (savedAutoQueue !== null) $('media-auto-queue').checked = savedAutoQueue === '1';
+    const savedReplace = localStorage.getItem('telemedia-replace');
+    if (savedReplace !== null) $('media-replace').checked = savedReplace === '1';
+
     // Load initial data from Rust
     try {
       const init = await invoke('get_init_data');
@@ -768,13 +830,16 @@
       $('settings-data-dir').textContent = dataDir;
       $('media-output').value = init.output_dir;
       $('local-target').value = init.local_target || '';
-      queueJobs = (init.queue || []).map((r) => ({
-        path: r.path,
-        name: baseName(r.path),
-        caption: r.caption,
-        size: 0,
-        state: '待重新确认',
-      }));
+      queueJobs = (init.queue || []).map((r) => {
+        const sz = r.size || 0;
+        return {
+          path: r.path,
+          name: baseName(r.path),
+          caption: r.caption,
+          size: sz,
+          state: sz > TELEGRAM_LIMIT ? '超过 2 GB · 请压缩或分割' : '待重新确认',
+        };
+      });
       renderQueue();
       renderMedia();
     } catch (e) {

@@ -10,6 +10,8 @@ use std::time::Duration;
 pub struct QueueRow {
     pub path: String,
     pub caption: String,
+    #[serde(default)]
+    pub size: u64,
 }
 
 pub fn app_data_dir() -> PathBuf {
@@ -31,7 +33,17 @@ pub fn local_target_path() -> PathBuf {
     app_data_dir().join("local-target.txt")
 }
 
-pub fn default_output_dir() -> PathBuf {
+pub fn output_dir_path() -> PathBuf {
+    app_data_dir().join("output-dir.txt")
+}
+
+pub fn load_output_dir() -> PathBuf {
+    if let Ok(saved) = fs::read_to_string(output_dir_path()) {
+        let trimmed = saved.trim();
+        if !trimmed.is_empty() {
+            return PathBuf::from(trimmed);
+        }
+    }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             let candidate = dir.join("Processed");
@@ -50,10 +62,24 @@ pub fn default_output_dir() -> PathBuf {
             }
         }
     }
+    let legacy = Path::new(r"D:\App\TeleMedia\Processed");
+    if legacy.exists() {
+        return legacy.to_path_buf();
+    }
     if let Some(profile) = std::env::var_os("USERPROFILE") {
         return PathBuf::from(profile).join("Videos").join("TeleMedia");
     }
     app_data_dir().join("Processed")
+}
+
+pub fn save_output_dir(dir: &str) -> Result<(), String> {
+    let base = app_data_dir();
+    fs::create_dir_all(&base).map_err(|e| format!("创建数据目录失败: {e}"))?;
+    fs::write(output_dir_path(), dir.trim()).map_err(|e| format!("保存输出目录失败: {e}"))
+}
+
+pub fn default_output_dir() -> PathBuf {
+    load_output_dir()
 }
 
 pub fn log_error(context: &str, err: &str) {
@@ -118,13 +144,15 @@ pub fn load_queue() -> Result<Vec<QueueRow>, String> {
             Ok(QueueRow {
                 path: row.get(0)?,
                 caption: row.get(1)?,
+                size: 0,
             })
         })
         .map_err(|e| format!("查询队列失败: {e}"))?;
     let mut out = Vec::new();
     for item in iter {
-        let row = item.map_err(|e| format!("解析队列记录失败: {e}"))?;
+        let mut row = item.map_err(|e| format!("解析队列记录失败: {e}"))?;
         if Path::new(&row.path).exists() {
+            row.size = fs::metadata(&row.path).map(|m| m.len()).unwrap_or(0);
             out.push(row);
         }
     }

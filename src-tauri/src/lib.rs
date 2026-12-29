@@ -31,7 +31,7 @@ fn get_init_data() -> InitData {
         vec![]
     });
     InitData {
-        output_dir: db::default_output_dir().to_string_lossy().into_owned(),
+        output_dir: db::load_output_dir().to_string_lossy().into_owned(),
         local_target: db::load_local_target(),
         queue,
         telegram_limit: TELEGRAM_LIMIT,
@@ -60,6 +60,42 @@ fn save_queue_rows(rows: Vec<QueueRow>) -> Result<(), String> {
 #[tauri::command]
 fn save_target_name(target: String) -> Result<(), String> {
     db::save_local_target(&target)
+}
+
+#[tauri::command]
+fn save_output_dir(dir: String) -> Result<(), String> {
+    db::save_output_dir(&dir)
+}
+
+#[tauri::command]
+fn open_folder(path: String, create_if_missing: bool) -> Result<(), String> {
+    let trimmed = path.trim();
+    if trimmed.is_empty() {
+        return Err("目录路径为空".into());
+    }
+    let p = std::path::Path::new(trimmed);
+    if create_if_missing && !p.exists() {
+        std::fs::create_dir_all(p).map_err(|e| format!("无法创建目录：{e}"))?;
+    }
+    #[cfg(windows)]
+    {
+        if p.is_file() {
+            std::process::Command::new("explorer")
+                .arg(format!("/select,{}", trimmed))
+                .spawn()
+                .map_err(|e| format!("无法打开资源管理器：{e}"))?;
+        } else {
+            std::process::Command::new("explorer")
+                .arg(trimmed)
+                .spawn()
+                .map_err(|e| format!("无法打开目录：{e}"))?;
+        }
+        return Ok(());
+    }
+    #[cfg(not(windows))]
+    {
+        Err("仅支持 Windows 打开目录".into())
+    }
 }
 
 #[tauri::command]
@@ -220,6 +256,8 @@ pub fn run() {
             probe_video,
             save_queue_rows,
             save_target_name,
+            save_output_dir,
+            open_folder,
             read_error_log,
             clear_error_log,
             cancel_media,

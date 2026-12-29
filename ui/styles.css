@@ -1,6 +1,7 @@
 /* Hinge Windows M3 Design System — aligned with Hinge MainWindow.xaml, App.xaml, HingeM3.xaml & ThemeBrushes.cs */
 :root,
 :root[data-theme="light"] {
+  color-scheme: light;
   --md-primary: #39608F;
   --md-on-primary: #FFFFFF;
   --md-primary-container: #D3E4FF;
@@ -43,10 +44,11 @@
   --md-hover: rgba(25, 28, 32, 0.06);
   --md-pressed: rgba(25, 28, 32, 0.10);
 
-  --radius-control: 12px;
-  --radius-card: 22px;
-  --radius-group: 24px;
-  --radius-workspace: 14px;
+  --hinge-radius: 12px;
+  --radius-control: var(--hinge-radius);
+  --radius-card: var(--hinge-radius);
+  --radius-group: var(--hinge-radius);
+  --radius-workspace: var(--hinge-radius);
   --radius-pill: 999px;
 
   --font-sans: "HarmonyOS Sans SC", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
@@ -54,6 +56,7 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --md-primary: #A3C9FE;
   --md-on-primary: #00315B;
   --md-primary-container: #1E4876;
@@ -136,7 +139,24 @@ textarea:focus-visible {
   height: 100vh;
   width: 100vw;
   background: var(--md-nav-bg);
+  border: 1px solid var(--md-card-outline);
   transition: grid-template-columns 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Thin M3 Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--md-outline-variant);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--md-outline);
 }
 
 .hinge-shell.collapsed {
@@ -234,7 +254,7 @@ textarea:focus-visible {
   height: 44px;
   padding: 0 14px;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--hinge-radius);
   background: transparent;
   color: var(--md-on-surface);
   display: flex;
@@ -379,7 +399,7 @@ textarea:focus-visible {
 .hero-badge {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--hinge-radius);
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
   display: grid;
@@ -494,7 +514,7 @@ textarea:focus-visible {
   overflow: hidden;
   height: 40px;
   padding: 0 20px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--hinge-radius);
   border: none;
   display: inline-flex;
   align-items: center;
@@ -797,7 +817,7 @@ textarea:focus-visible {
 .segmented {
   display: inline-flex;
   border: 1px solid var(--md-outline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--hinge-radius);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -836,7 +856,7 @@ textarea:focus-visible {
   gap: 7px;
   height: 36px;
   padding: 0 14px 0 9px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--hinge-radius);
   border: 1.5px solid var(--md-outline-variant);
   background: var(--md-surface-high);
   color: var(--md-on-surface);
@@ -870,7 +890,7 @@ textarea:focus-visible {
   gap: 6px;
   height: 36px;
   padding: 0 12px 0 7px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--hinge-radius);
   border: 1.5px solid var(--md-outline-variant);
   background: var(--md-surface-high);
   cursor: pointer;
