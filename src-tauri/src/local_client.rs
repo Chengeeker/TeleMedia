@@ -6,7 +6,7 @@ pub mod imp {
     use std::thread;
     use std::time::Duration;
     use windows::core::{BSTR, PWSTR, VARIANT};
-    use windows::Win32::Foundation::{BOOL, GLOBALHANDLE, HANDLE, HWND, LPARAM, POINT, RECT};
+    use windows::Win32::Foundation::{BOOL, HANDLE, HWND, LPARAM, POINT, RECT};
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
         COINIT_APARTMENTTHREADED,
@@ -101,7 +101,7 @@ pub mod imp {
         root: &IUIAutomationElement,
         cls: &str,
     ) -> Option<IUIAutomationElement> {
-        let v = VARIANT::from(&BSTR::from(cls));
+        let v = VARIANT::from(BSTR::from(cls));
         let cond = uia.CreatePropertyCondition(UIA_ClassNamePropertyId, &v).ok()?;
         root.FindFirst(TreeScope_Descendants, &cond).ok()
     }
@@ -137,10 +137,8 @@ pub mod imp {
         if sa.is_null() {
             return String::new();
         }
-        let mut lbound = 0i32;
-        let mut ubound = -1i32;
-        let _ = windows::Win32::System::Ole::SafeArrayGetLBound(sa, 1, &mut lbound);
-        let _ = windows::Win32::System::Ole::SafeArrayGetUBound(sa, 1, &mut ubound);
+        let lbound = windows::Win32::System::Ole::SafeArrayGetLBound(sa, 1).unwrap_or(0);
+        let ubound = windows::Win32::System::Ole::SafeArrayGetUBound(sa, 1).unwrap_or(-1);
         let mut parts = Vec::new();
         for idx in lbound..=ubound {
             let mut val = 0i32;
@@ -228,9 +226,7 @@ pub mod imp {
         for _ in 0..12 {
             if OpenClipboard(HWND::default()).is_ok() {
                 let _ = EmptyClipboard();
-                let mem: GLOBALHANDLE = GlobalAlloc(GHND, total)
-                    .map_err(|e| e.to_string())?
-                    .into();
+                let mem = GlobalAlloc(GHND, total).map_err(|e| e.to_string())?;
                 let ptr = GlobalLock(mem) as *mut u8;
                 if ptr.is_null() {
                     let _ = CloseClipboard();
