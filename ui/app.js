@@ -659,7 +659,6 @@
       if (dir) invoke('save_output_dir', { dir }).catch((e) => toast(`保存输出目录失败：${e}`));
     });
     $('btn-media-open-output-top').addEventListener('click', () => openFolderReliable($('media-output').value.trim()));
-    $('btn-nav-open-output').addEventListener('click', () => openFolderReliable($('media-output').value.trim()));
     $('media-target').addEventListener('change', () => localStorage.setItem('telemedia-target-gb', $('media-target').value));
     $('media-method').addEventListener('change', () => localStorage.setItem('telemedia-method', $('media-method').value));
     $('media-auto-queue').addEventListener('change', () => localStorage.setItem('telemedia-auto-queue', $('media-auto-queue').checked ? '1' : '0'));
