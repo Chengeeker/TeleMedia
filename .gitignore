@@ -4,6 +4,9 @@ obj/
 publish/
 .vs/
 artifacts/
+artifact/
+src-tauri/target/
+src-tauri/gen/
 TeleMedia.exe
 *.user
 *.suo

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeleMedia · Telegram 媒体助手</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Hinge M3 Navigation Rail -->
+    <nav class="nav-rail" aria-label="主导航">
+      <div class="brand-mark" title="TeleMedia (Rust + Tauri v2)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </div>
+
+      <button class="nav-item active" data-tab="media" type="button">
+        <span class="nav-indicator">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3V9Z"/>
+          </svg>
+        </span>
+        <span class="nav-label">视频处理</span>
+      </button>
+
+      <button class="nav-item" data-tab="upload" type="button">
+        <span class="nav-indicator">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+        </span>
+        <span class="nav-label">批量上传</span>
+      </button>
+
+      <button class="nav-item" data-tab="history" type="button">
+        <span class="nav-indicator">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>
+          </svg>
+        </span>
+        <span class="nav-label">历史标题</span>
+      </button>
+
+      <div class="nav-spacer"></div>
+
+      <button class="nav-item" data-tab="settings" type="button">
+        <span class="nav-indicator">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+        </span>
+        <span class="nav-label">设置</span>
+      </button>
+    </nav>
+
+    <main class="main-area">
+      <header class="top-bar">
+        <div>
+          <h1 id="page-title">视频压缩 / 无损分割</h1>
+          <p class="top-subtitle" id="page-subtitle">全程本地处理 · CUDA 硬解直通 + P4 单遍速度优先 · 保留原视频</p>
+        </div>
+        <div class="top-status" id="global-status">Rust · Hinge M3</div>
+      </header>
+
+      <!-- Tab: Media Processing -->
+      <section class="view-panel active" id="panel-media">
+        <div class="m3-card">
+          <div class="toolbar-row">
+            <button class="btn btn-tonal" id="btn-media-add-files" type="button">添加视频</button>
+            <button class="btn btn-tonal" id="btn-media-add-folder" type="button">添加文件夹</button>
+            <button class="btn btn-outlined" id="btn-media-from-oversize" type="button">导入超限视频</button>
+            <button class="btn btn-text" id="btn-media-remove" type="button">移除选中</button>
+            <button class="btn btn-text" id="btn-media-clear" type="button">清空列表</button>
+          </div>
+          <div class="toolbar-row">
+            <label class="field-group">
+              <span class="field-label">目标大小 (GB)</span>
+              <input class="m3-input num" id="media-target" type="number" min="0.01" max="1.99" step="0.05" value="1.9" />
+            </label>
+            <label class="field-group">
+              <span class="field-label">处理方式</span>
+              <select class="m3-select" id="media-method">
+                <option value="hevc_nvenc:speed" selected>H.265 · NVIDIA GPU · 速度优先（硬解直通 · P4 单遍）</option>
+                <option value="hevc_nvenc:balanced">H.265 · NVIDIA GPU · 均衡（硬解直通 · P5 四分之一双遍）</option>
+                <option value="hevc_nvenc:quality">H.265 · NVIDIA GPU · 画质优先（硬解直通 · P7 双遍）</option>
+                <option value="av1_nvenc:speed">AV1 · NVIDIA GPU · 速度优先（硬解直通 · P4 单遍）</option>
+                <option value="av1_nvenc:quality">AV1 · NVIDIA GPU · 画质优先（硬解直通 · P7 双遍）</option>
+                <option value="h264_nvenc:speed">H.264 · NVIDIA GPU · 速度优先（硬解直通 · P4 单遍）</option>
+                <option value="libx265">H.265 · CPU 双遍 · 画质优先</option>
+                <option value="libx264">H.264 · CPU 双遍 · 兼容性优先</option>
+                <option value="split">无损分割 · 保持原始编码（秒级）</option>
+              </select>
+            </label>
+          </div>
+          <div class="toolbar-row">
+            <span class="field-label">输出目录</span>
+            <input class="m3-input grow" id="media-output" type="text" />
+            <button class="btn btn-outlined" id="btn-media-choose-out" type="button">选择目录</button>
+          </div>
+          <div class="toolbar-row">
+            <label class="m3-check"><input type="checkbox" id="media-auto-queue" checked /> 处理成功后加入上传队列</label>
+            <label class="m3-check"><input type="checkbox" id="media-replace" checked /> 替换原上传任务（不删除原文件）</label>
+            <div style="flex:1"></div>
+            <button class="btn btn-filled" id="btn-media-start" type="button">开始处理</button>
+            <button class="btn btn-danger" id="btn-media-cancel" type="button" disabled>取消</button>
+          </div>
+          <div class="toolbar-row">
+            <button class="btn btn-text" id="btn-media-queue-results" type="button">选中结果入队</button>
+            <button class="btn btn-text" id="btn-media-open-src" type="button">播放原视频</button>
+            <button class="btn btn-text" id="btn-media-open-res" type="button">播放结果</button>
+            <button class="btn btn-text" id="btn-media-open-dir" type="button">打开输出目录</button>
+          </div>
+        </div>
+
+        <div class="drop-zone" id="drop-zone">将视频或文件夹拖入窗口即可添加 · 自动识别格式，保留原文件</div>
+
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" id="media-progress-bar"></div></div>
+          <div class="progress-meta">
+            <span id="media-status">拖入视频或点击“添加视频”开始处理</span>
+            <span id="media-pct">0%</span>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="m3-table" id="media-table">
+              <thead>
+                <tr>
+                  <th style="width: 24%">原文件</th>
+                  <th style="width: 9%">原大小</th>
+                  <th style="width: 20%">媒体信息</th>
+                  <th style="width: 29%">处理状态</th>
+                  <th style="width: 18%">结果</th>
+                </tr>
+              </thead>
+              <tbody id="media-tbody"></tbody>
+            </table>
+            <div class="empty-state" id="media-empty">暂无待处理视频</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Upload Queue -->
+      <section class="view-panel" id="panel-upload">
+        <div class="m3-card">
+          <div class="toolbar-row">
+            <label class="field-group grow">
+              <span class="field-label">目标聊天标记（用于本地去重）</span>
+              <input class="m3-input grow" id="local-target" type="text" placeholder="例如：收藏夹" />
+            </label>
+            <label class="m3-check"><input type="checkbox" id="prefer-metadata" /> 优先内嵌标题</label>
+            <label class="m3-check"><input type="checkbox" id="as-document" checked /> 作为原始文件发送</label>
+          </div>
+          <div class="toolbar-row">
+            <button class="btn btn-tonal" id="btn-q-add-files" type="button">添加视频</button>
+            <button class="btn btn-tonal" id="btn-q-add-folder" type="button">添加文件夹</button>
+            <button class="btn btn-outlined" id="btn-q-process-oversize" type="button">处理超限视频</button>
+            <button class="btn btn-outlined" id="btn-q-process-selected" type="button">压缩 / 分割选中</button>
+            <div style="flex:1"></div>
+            <button class="btn btn-filled" id="btn-q-start" type="button">开始上传</button>
+            <button class="btn btn-danger" id="btn-q-pause" type="button">停止</button>
+          </div>
+          <div class="toolbar-row">
+            <button class="btn btn-text" id="btn-q-confirm" type="button">确认选中已上传</button>
+            <button class="btn btn-text" id="btn-q-retry" type="button">重试明确失败项</button>
+            <button class="btn btn-text" id="btn-q-remove" type="button">移除选中 (Del)</button>
+            <button class="btn btn-text" id="btn-q-clear" type="button">清空队列</button>
+            <div style="flex:1"></div>
+            <span class="muted" id="queue-summary">0 个任务</span>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="m3-table" id="queue-table">
+              <thead>
+                <tr>
+                  <th style="width: 28%">文件</th>
+                  <th style="width: 30%">发送标题（点击可编辑）</th>
+                  <th style="width: 10%">大小</th>
+                  <th style="width: 32%">状态</th>
+                </tr>
+              </thead>
+              <tbody id="queue-tbody"></tbody>
+            </table>
+            <div class="empty-state" id="queue-empty">上传队列为空；请先在 AyuGram / Telegram Desktop 打开目标聊天并保持前台。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: History -->
+      <section class="view-panel" id="panel-history">
+        <div class="m3-card">
+          <h2 style="margin:0 0 8px; font-size:17px;">历史标题整理（TDLib 独立 API 模式）</h2>
+          <p class="muted" style="margin:0 0 10px;">
+            当前 Rust + Tauri v2 版本默认启用本地客户端模式（AyuGram / Telegram Desktop / 64Gram 自动化），无需配置 API ID/Hash。
+            历史消息扫描与批量改标题依赖独立 TDLib 原生库（<span class="mono">tdjson.dll</span>），暂未随安装包默认内置。
+          </p>
+          <p class="muted" style="margin:0;">
+            本地队列、SHA-256 去重记录与压缩结果已完整兼容原有 <span class="mono">%LOCALAPPDATA%\TeleMedia\queue.db</span>。
+          </p>
+        </div>
+      </section>
+
+      <!-- Tab: Settings -->
+      <section class="view-panel" id="panel-settings">
+        <div class="settings-scroll">
+          <div class="m3-card">
+            <div class="toolbar-row" style="justify-content: space-between;">
+              <div>
+                <div style="font-weight:600; margin-bottom:2px;">外观主题（Hinge M3）</div>
+                <div class="muted">直接复用 Hinge 的 Material Design 3 浅色 / 深色色彩 Token</div>
+              </div>
+              <div class="segmented" id="theme-switch" role="group" aria-label="外观主题">
+                <button type="button" data-theme-opt="light">浅色</button>
+                <button type="button" data-theme-opt="dark">深色</button>
+                <button type="button" data-theme-opt="system">跟随系统</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="m3-card">
+            <div style="font-weight:600; margin-bottom:6px;">本地数据与数据库</div>
+            <div class="muted">数据目录：<span class="mono" id="settings-data-dir">-</span></div>
+            <div class="muted" style="margin-top:4px;">数据库模式：SQLite WAL + 5s 忙等待超时（兼容旧版 queue.db）</div>
+            <div class="toolbar-row" style="margin-top:10px;">
+              <button class="btn btn-tonal" id="btn-open-data-dir" type="button">打开数据目录</button>
+              <button class="btn btn-outlined" id="btn-refresh-log" type="button">刷新错误日志</button>
+              <button class="btn btn-text" id="btn-clear-log" type="button">清空日志</button>
+            </div>
+          </div>
+
+          <div class="m3-card" style="display:flex; flex-direction:column; flex:1; min-height:220px;">
+            <div style="font-weight:600; margin-bottom:8px;">错误日志（error.log）</div>
+            <pre class="log-box" id="error-log-box">暂无错误日志</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

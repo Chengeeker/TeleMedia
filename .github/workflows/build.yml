@@ -1,4 +1,4 @@
-name: Build Windows Release
+name: Build Windows Release (Tauri v2)
 
 on:
   push:
@@ -11,23 +11,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          dotnet-version: '8.0.x'
+          targets: x86_64-pc-windows-msvc
 
-      - name: Build TeleMedia
-        run: dotnet build TeleMedia.csproj -c Release
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
 
-      - name: Publish and build root launcher
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build Tauri v2 release bundle
         shell: pwsh
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish.ps1
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis
 
-      - name: Stage release bundle
+      - name: Stage release artifacts
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifact | Out-Null
-          Copy-Item TeleMedia.exe artifact\TeleMedia.exe
-          Copy-Item publish artifact\publish -Recurse
+          Copy-Item src-tauri\target\release\telemedia.exe artifact\TeleMedia.exe
+          Get-ChildItem src-tauri\target\release\bundle\nsis\*.exe -ErrorAction SilentlyContinue | ForEach-Object {
+            Copy-Item $_.FullName artifact\
+          }
+          Get-ChildItem artifact | Format-Table Name, Length -AutoSize
 
       - uses: actions/upload-artifact@v4
         with:
